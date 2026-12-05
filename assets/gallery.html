@@ -121,10 +121,10 @@
     resub, gifted sub, five gifted subs and a raid.</p>
   <div class="grid alerts" id="alerts-grid"></div>
   <script>
-    fetch( '/api/themes' ).then( ( r ) => r.json() ).then( ( themes ) =>
     {
-      const fill = ( gridId, page ) =>
+      const fill = async ( gridId, page, kind ) =>
       {
+        const themes = await fetch( '/api/themes?kind=' + kind ).then( ( r ) => r.json() );
         const grid = document.getElementById( gridId );
         for ( const t of themes )
         {
@@ -144,10 +144,10 @@
           grid.append( cell );
         }
       };
-      fill( 'grid', '/bar' );
-      fill( 'chat-grid', '/chat' );
-      fill( 'alerts-grid', '/alerts' );
-    } );
+      fill( 'grid', '/bar', 'bar' );
+      fill( 'chat-grid', '/chat', 'chat' );
+      fill( 'alerts-grid', '/alerts', 'alerts' );
+    }
   </script>
 </body>
 

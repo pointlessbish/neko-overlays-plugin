@@ -302,7 +302,28 @@
     noticeEl.textContent = `${status.label}: ${status.value}`;
   }
 
+  // A style the user picked in the source's properties arrives either as text (a local file) or as {href} (a URL, which
+  // this plugin downloads); it is added to the page here.
+  let themeStyle = null;
+  let themeLink = null;
+  function applyThemeCss() {
+    const picked = settings.themeCss;
+    const css = typeof picked === 'string' ? picked : '';
+    const href = picked && typeof picked === 'object' && typeof picked.href === 'string' ? picked.href : '';
+    if (!css) { themeStyle?.remove(); themeStyle = null; }
+    else {
+      if (!themeStyle) { themeStyle = document.createElement('style'); document.head.append(themeStyle); }
+      if (themeStyle.textContent !== css) themeStyle.textContent = css;
+    }
+    if (!href) { themeLink?.remove(); themeLink = null; }
+    else {
+      if (!themeLink) { themeLink = document.createElement('link'); themeLink.rel = 'stylesheet'; document.head.append(themeLink); }
+      if (themeLink.getAttribute('href') !== href) themeLink.setAttribute('href', href);
+    }
+  }
+
   function dress() {
+    applyThemeCss();
     root.dataset.theme = settings.theme;
     root.setAttribute('style', cssVars(settings));
     ensureFonts();

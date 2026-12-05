@@ -1,0 +1,139 @@
+// name: My Style
+//
+// TEMPLATE for your own style. This file starts with "_", so the plugin does NOT list it as a style.
+//   1. Copy it and rename the copy, e.g. my-style.scss  (letters, digits, - and _ only; no leading _ or -)
+//      - into the themes folder to get it in the Style dropdown of all three sources, or
+//      - anywhere you like and pick it with "Style from a file" in a source's properties.
+//   2. Change the line at the top to the name you want to see in the list (only used for the dropdown).
+//   3. Edit the values below. Save, then press OK / toggle the source in OBS to reload.
+//
+// $theme is the file name without the extension (set by the plugin). Everything below only applies while this
+// style is selected. Plain .css files work too: there, write the id yourself, e.g. #info-bar[data-theme='my-style'].
+//
+// What the source's properties give you (only when "Use my own colors" / Font / Font size are set; otherwise the
+// defaults you set here are used):  --background-color  --accent-color  --text-color  --text-accent-color
+//                                   --font  --font-size
+
+// ---------------------------------------------------------------------------------------------------------------
+// NEKO INFO BAR
+// ---------------------------------------------------------------------------------------------------------------
+#info-bar[data-theme='#{$theme}'] {
+  // Defaults for this style (the properties' colors/font replace them).
+  --background-color: #1b1230;
+  --accent-color: #7dd3fc;
+  --text-color: #f5f3ff;
+  --text-accent-color: #7dd3fc;
+  --icon-color: var(--accent-color);
+  --train-color: var(--accent-color);
+  --font: 'Inter', system-ui, sans-serif;
+  --font-size: 17px;
+
+  // Layout knobs.
+  --inset: 6px;               // empty space around the bar
+  --widget-padding: 0 22px;   // padding inside the bar
+  --spacer-width: 2px;        // dividers between the parts
+  --spacer-margin: 14px;
+  --train-height: 6px;        // the subscriber/follower train bar underneath
+
+  // The box. The source itself is transparent, so the style draws the bar here.
+  overflow: hidden;
+  border-radius: 12px;
+  border: 1px solid color-mix(in srgb, var(--accent-color) 45%, transparent);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+
+  .main-container {
+    background: var(--background-color);   // the strip that holds the three parts
+  }
+
+  .stats-container {}    // counts: followers / subscribers / viewers
+  .latest-container {}   // latest follower, subscriber, cheer, watch streak
+  .train-container {}    // the "train" text
+  .spacer {}             // the divider lines
+  .train-bar {}          // the growing bar under everything
+
+  .text {                // normal text
+    font-weight: 600;
+  }
+
+  .accent {              // highlighted names and numbers (--text-accent-color)
+    font-weight: 700;
+  }
+
+  .fas {}                // the small icons (colored by --icon-color)
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// NEKO CHAT
+// ---------------------------------------------------------------------------------------------------------------
+#chat-overlay[data-theme='#{$theme}'] {
+  --background-color: #1b1230;
+  --accent-color: #7dd3fc;
+  --text-color: #f5f3ff;
+  --text-accent-color: #7dd3fc;
+  --font: 'Inter', system-ui, sans-serif;
+  --font-size: 18px;
+
+  --gap: 6px;          // space between messages
+  --pad: 6px 12px;     // padding inside one message
+  --radius: 10px;      // rounded corners of a message
+  --inset: 8px;        // space around the whole chat
+  --emote-size: 1.7em;
+
+  .message {             // one chat line
+    border-left: 4px solid var(--accent-color);
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35);
+  }
+
+  .name {                // the viewer's name (their Twitch color, or --text-accent-color)
+    font-weight: 700;
+  }
+
+  .sep {}                // the ":" after the name
+  .body {}               // the message text
+  .message.action .body {}   // "/me" messages
+  .message.notice {}     // connection notices
+  .badge {}              // chat badges (pictures)
+  .avatar {}             // profile picture
+  .role {}               // text role (mod, vip, ...). Hidden by default; set display: inline to show it
+  .emote {}              // emote pictures
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// NEKO ALERTS
+// ---------------------------------------------------------------------------------------------------------------
+#alerts-overlay[data-theme='#{$theme}'] {
+  --background-color: #1b1230;
+  --accent-color: #7dd3fc;
+  --text-color: #f5f3ff;
+  --text-accent-color: #7dd3fc;
+  --font: 'Inter', system-ui, sans-serif;
+  --font-size: 20px;
+
+  --pad-x: 28px;       // padding inside the card
+  --pad-y: 14px;
+  --radius: 14px;
+  --inset: 12px;       // space around the card
+
+  .card {                // the alert card
+    border: 1px solid color-mix(in srgb, var(--accent-color) 45%, transparent);
+    box-shadow: 0 8px 26px rgba(0, 0, 0, 0.5);
+  }
+
+  // Style one kind of alert: follow, sub (also resubs), gift, cheer, raid
+  .card[data-type='raid'] {
+    border-color: var(--text-accent-color);
+  }
+
+  .head {}               // the small top line (icon + label)
+  .icon {}
+  .label {}
+  .name {}               // the viewer's name, big
+  .detail {}             // "Tier 1", "500 bits", "12 raiders", ...
+  .message {}            // the viewer's message
+  .media {}              // your own picture / GIF / video
+  .notice {}             // small status notice in the corner
+
+  // Animation: the card gets .in when it appears and .out when it leaves.
+  .card.in {}
+  .card.out {}
+}

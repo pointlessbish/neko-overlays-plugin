@@ -1,0 +1,184 @@
+/*
+name: Custom
+
+TEMPLATE (plain CSS) for a custom style of Neko Chat.
+This is a design starter, not a recolor: it changes shapes, layout, typography, decorations and animation.
+Keep what you like, delete what you don't. The SCSS version of this template is custom_chat.scss.
+
+FILE NAME: custom_chat.css  ->  id "custom", shown in the Style list of Neko Chat only.
+  Put it in plugins/neko-overlays-plugin/themes/, or in the source's properties use "Style from a file" (Browse to it) or
+  host it somewhere (a raw GitHub link, your site) and paste its https:// address into "Style from a URL".
+  To make your own style, rename it: sunset_chat.css gives the id "sunset" ("_chat" or ".chat" at the end of the
+  name only says which source it is for), and then write 'sunset' instead of 'custom' in every selector below.
+  Use the same id for the infobar, chat and alerts files for one matching style.
+Reload: press OK in the source's properties (or toggle the source). Reopen the properties to see a new name in the list.
+Errors: a typo in .css is not reported; the browser just ignores that rule.
+
+The colors/font/size chosen in the source's properties override the variables below when switched on:
+  --background-color  --accent-color  --text-color  --text-accent-color  --font  --font-size
+Google fonts named in --font are downloaded once if "Download Google Fonts" is on in the properties.
+*/
+
+/* NEKO CHAT   root: #chat-overlay   (messages are inside .messages, the newest at the bottom)
+   extra variables: --gap --pad --radius --inset --emote-size
+   parts: .message (one chat line)  .avatar  .badge  .role  .name  .sep  .body  .emote
+          .message.action (/me)  .message.notice (status line)  .message.leaving (being removed)  .message.instant (no entrance animation)
+   WHAT THIS ONE DOES: speech bubbles with a tail (::after), name on one row and the text under it (the colon is hidden),
+   role pills, round avatars, older messages dimmed, and your own entrance and exit animations. */
+#chat-overlay[data-theme='custom'] {
+  --background-color: #1a1a2b;
+  --accent-color: #ff9f43;
+  --text-color: #f4f4f8;
+  --text-accent-color: #ffd29b;
+  --font: 'Nunito', sans-serif;
+  --font-size: 19px;
+  --gap: 12px;
+  --pad: 8px 16px 10px;
+  --radius: 16px;
+  --inset: 10px;
+  --emote-size: 1.8em;
+}
+
+/* The bubble. Your animation replaces the built-in one. */
+#chat-overlay[data-theme='custom'] .message {
+  position: relative;
+  width: fit-content;
+  max-width: calc(100% - 14px);
+  margin-left: 14px;
+  border-radius: var(--radius) var(--radius) var(--radius) 4px;
+  background: linear-gradient(135deg, var(--background-color), color-mix(in srgb, var(--background-color) 80%, var(--accent-color)));
+  border: 1px solid color-mix(in srgb, var(--accent-color) 40%, transparent);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4);
+  animation: custom-chat-in 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.25) both;
+}
+
+#chat-overlay[data-theme='custom'] .message.instant {
+  /* messages that are already there when OBS starts: no animation */
+  animation: none;
+}
+
+/* Messages that get deleted (timeouts, bans, /clear) or time out */
+#chat-overlay[data-theme='custom'] .message.leaving {
+  /* an animation, because a finished entrance animation keeps its last frame and would hide a plain opacity change */
+  animation: custom-chat-out 0.3s ease-in both;
+}
+
+/* The tail of the bubble */
+#chat-overlay[data-theme='custom'] .message::after {
+  content: '';
+  position: absolute;
+  left: -10px;
+  bottom: 6px;
+  width: 14px;
+  height: 14px;
+  background: var(--background-color);
+  clip-path: polygon(100% 0, 100% 100%, 0 100%);
+}
+
+/* Dim everything older than the 6 newest messages */
+#chat-overlay[data-theme='custom'] .message:nth-last-child(n + 7) {
+  /* not opacity: the entrance animation holds opacity at 1 */
+  filter: brightness(0.75) saturate(0.7);
+}
+
+/* Profile picture (if "Show avatars" is on) */
+#chat-overlay[data-theme='custom'] .avatar {
+  width: 1.7em;
+  height: 1.7em;
+  margin-right: 0.45em;
+  border-radius: 50%;
+  border: 2px solid var(--accent-color);
+  vertical-align: middle;
+}
+
+#chat-overlay[data-theme='custom'] .badge {
+  height: 1.05em;
+  margin-right: 0.25em;
+  vertical-align: -0.15em;
+}
+
+/* MOD / VIP / ... as a pill */
+#chat-overlay[data-theme='custom'] .role {
+  display: inline-block;
+  margin-right: 0.4em;
+  padding: 0 0.55em;
+  border-radius: 999px;
+  background: var(--accent-color);
+  color: var(--background-color);
+  font-size: 0.65em;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  vertical-align: 0.12em;
+}
+
+/* The name keeps the viewer Twitch color unless that option is switched off */
+#chat-overlay[data-theme='custom'] .name {
+  font-size: 0.92em;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+
+/* Hide the colon... */
+#chat-overlay[data-theme='custom'] .sep {
+  display: none;
+}
+
+/* ...and put the text on its own row */
+#chat-overlay[data-theme='custom'] .body {
+  display: block;
+  margin-top: 0.15em;
+}
+
+/* /me messages */
+#chat-overlay[data-theme='custom'] .message.action .body {
+  font-style: italic;
+}
+
+@keyframes custom-chat-in {
+  from {
+    opacity: 0;
+    transform: translateX(-40px) scale(0.85);
+  }
+
+  60% {
+    opacity: 1;
+    transform: translateX(6px) scale(1.02);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes custom-chat-out {
+  from {
+    opacity: 1;
+    transform: none;
+  }
+
+  to {
+    opacity: 0;
+    transform: translateX(-30px) scale(0.9);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #chat-overlay[data-theme='custom'] .message,
+  #chat-overlay[data-theme='custom'] .message.leaving {
+    animation-duration: 0.01s;
+  }
+}
+
+/*
+MORE THINGS TO TRY
+  - Right-aligned chat:     .messages { align-items: flex-end; }  and mirror the tail
+  - Bubble per role:        .message:has(.badge[data-set='moderator']) { border-color: #3ad06b; }
+  - Zig-zag layout:         .message:nth-child(even) { margin-left: 40px; }
+  - Name above the text, big: .name { display: block; font-size: 1.1em; }  (the badges stay on the row above)
+  - Hide pieces:            .avatar, .badge, .role { display: none; }
+  - Bigger emotes:          --emote-size: 2.4em;
+  - Messages from the top:  .messages { justify-content: flex-start; }  and  #chat-overlay { justify-content: flex-start; }
+  - Terminal look:          a monospace --font, no radius, a "> " via .name::before { content: '> '; }
+*/

@@ -22,6 +22,7 @@ mod info_bar;
 mod lookups;
 mod server;
 mod twitch;
+mod user_themes;
 
 use ffi::*;
 
@@ -56,6 +57,7 @@ pub extern "C" fn obs_module_description() -> *const c_char {
 pub extern "C" fn obs_module_load() -> bool {
     log_info(c"[neko-overlays-plugin] plugin loaded");
     server::start();
+    user_themes::prepare();
     icons::install();
     info_bar::register();
     chat_overlay::register();

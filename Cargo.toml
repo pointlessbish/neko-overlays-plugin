@@ -1,6 +1,6 @@
 [package]
 name = "neko-overlays-plugin"
-version = "26.4.0"
+version = "26.5.0"
 edition = "2021"
 license = "GPL-2.0-or-later"
 
@@ -13,6 +13,7 @@ ureq = { version = "2.12", features = ["json"] }
 tiny_http = "0.12"
 rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
 webpki-roots = "1.0.12"
+grass = { version = "0.13", default-features = false }
 
 [build-dependencies]
 bindgen = "0.72"

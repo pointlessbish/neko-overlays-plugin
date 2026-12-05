@@ -5,7 +5,7 @@ use serde_json::{json, Map, Value};
 
 use crate::ffi::*;
 use crate::log_info;
-use crate::server::{self, THEMES};
+use crate::server;
 use crate::twitch;
 
 const DEFAULT_BACKGROUND: i64 = 0xFF14_0026;
@@ -56,11 +56,13 @@ fn clean_font(name: &str) -> Option<String> {
 
 unsafe fn page_settings(settings: *mut obs_data_t) -> Value {
     let theme = get_str(settings, c"theme");
-    let theme = if THEMES.iter().any(|(id, _)| *id == theme) {
+    let theme = if server::theme_exists(crate::user_themes::Kind::Bar, &theme) {
         theme
     } else {
         String::from("classic")
     };
+    let (theme, theme_css) =
+        crate::user_themes::resolve(crate::user_themes::Kind::Bar, settings, theme);
 
     let mut colors = Map::new();
     if get_bool(settings, c"custom_colors") {
@@ -102,6 +104,7 @@ unsafe fn page_settings(settings: *mut obs_data_t) -> Value {
 
     json!({
         "theme": theme,
+        "themeCss": theme_css,
         "colors": colors,
         "font": clean_font(&get_str(settings, c"font")),
         "fontSize": font_size,
@@ -231,13 +234,14 @@ unsafe extern "C" fn bar_get_properties(_data: *mut c_void) -> *mut obs_properti
     );
 
     let theme = obs_properties_add_list(props, c"theme".as_ptr(), c"Style".as_ptr(), 2, 3);
-    for (id, label) in THEMES {
+    for (id, label) in server::all_themes(crate::user_themes::Kind::Bar) {
         let (id, label) = (
             CString::new(id).unwrap_or_default(),
             CString::new(label).unwrap_or_default(),
         );
         obs_property_list_add_string(theme, label.as_ptr(), id.as_ptr());
     }
+    crate::user_themes::add_file_property(props, crate::user_themes::Kind::Bar);
     obs_properties_add_bool(
         props,
         c"custom_colors".as_ptr(),

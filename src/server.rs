@@ -7,7 +7,8 @@ use std::time::Duration;
 use serde_json::{json, Value};
 use tiny_http::{Header, Request, Response, Server, StatusCode};
 
-use crate::{alerts, chat, config_file, fonts, log_msg, lookups, twitch};
+use crate::user_themes::Kind;
+use crate::{alerts, chat, config_file, fonts, log_msg, lookups, twitch, user_themes};
 
 const FIRST_PORT: u16 = 47831;
 const PORT_TRIES: u16 = 20;
@@ -29,6 +30,30 @@ pub const THEMES: [(&str, &str); 12] = [
     ("ocean", "Ocean"),
     ("finals", "THE FINALS"),
 ];
+
+/// Built-in styles followed by the user's own (from the themes folders), as (id, label).
+pub fn all_themes(kind: Kind) -> Vec<(String, String)> {
+    let mut all: Vec<(String, String)> = THEMES
+        .iter()
+        .map(|(id, label)| (id.to_string(), label.to_string()))
+        .collect();
+    all.extend(
+        user_themes::list_for(kind)
+            .into_iter()
+            .map(|t| (t.id, t.label)),
+    );
+    for (id, label) in user_themes::imported_for(kind) {
+        if !all.iter().any(|(known, _)| *known == id) {
+            all.push((id, label));
+        }
+    }
+    all
+}
+
+/// True for a built-in style id or the id of a user style that currently loads.
+pub fn theme_exists(kind: Kind, id: &str) -> bool {
+    THEMES.iter().any(|(built_in, _)| *built_in == id) || user_themes::exists(kind, id)
+}
 
 const BAR_HTML: &str = include_str!("../assets/bar.html");
 const GALLERY_HTML: &str = include_str!("../assets/gallery.html");
@@ -265,12 +290,18 @@ fn handle(request: Request) {
         "/bar.js" => reply_text(request, "text/javascript; charset=utf-8", BAR_JS),
         "/chat.js" => reply_text(request, "text/javascript; charset=utf-8", CHAT_JS),
         "/bar.css" => {
-            let css = format!("{BAR_CSS}\n{EXTRA_CSS}");
+            let css = format!("{BAR_CSS}\n{EXTRA_CSS}\n{}", user_themes::css(Kind::Bar));
             reply_text(request, "text/css; charset=utf-8", &css);
         }
-        "/chat.css" => reply_text(request, "text/css; charset=utf-8", CHAT_CSS),
+        "/chat.css" => {
+            let css = format!("{CHAT_CSS}\n{}", user_themes::css(Kind::Chat));
+            reply_text(request, "text/css; charset=utf-8", &css);
+        }
         "/alerts.js" => reply_text(request, "text/javascript; charset=utf-8", ALERTS_JS),
-        "/alerts.css" => reply_text(request, "text/css; charset=utf-8", ALERTS_CSS),
+        "/alerts.css" => {
+            let css = format!("{ALERTS_CSS}\n{}", user_themes::css(Kind::Alerts));
+            reply_text(request, "text/css; charset=utf-8", &css);
+        }
         "/stargate-lines.svg" => reply_text(request, "image/svg+xml", STARGATE_LINES),
         "/stargate-stars.svg" => reply_text(request, "image/svg+xml", STARGATE_STARS),
         "/fonts.css" => {
@@ -310,8 +341,22 @@ fn handle(request: Request) {
             "application/json",
             &twitch::state_json().to_string(),
         ),
+        "/api/style" => {
+            // A style that a source's properties point at by URL; the page asks by key, never by address.
+            // The server answers one request at a time, and a download can take seconds, so this one gets its own thread.
+            let key = query_value(&url, "k").unwrap_or_default();
+            thread::spawn(move || match user_themes::remote_css(&key) {
+                Some(css) => reply_text(request, "text/css; charset=utf-8", &css),
+                None => not_found(request),
+            });
+        }
         "/api/themes" => {
-            let list: Vec<Value> = THEMES
+            let kind = match query_value(&url, "kind").as_deref() {
+                Some("chat") => Kind::Chat,
+                Some("alerts") => Kind::Alerts,
+                _ => Kind::Bar,
+            };
+            let list: Vec<Value> = all_themes(kind)
                 .iter()
                 .map(|(id, label)| json!({ "id": id, "label": label }))
                 .collect();

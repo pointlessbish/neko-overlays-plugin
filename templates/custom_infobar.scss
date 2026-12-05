@@ -1,0 +1,157 @@
+// name: Custom
+//
+// TEMPLATE (SCSS) for a custom style of the Neko Info Bar.
+// This is a design starter, not a recolor: it changes shapes, layout, typography, decorations and animation.
+// Keep what you like, delete what you don't. The plain CSS version of this template is custom_infobar.css.
+//
+// FILE NAME: custom_infobar.scss  ->  id "custom", shown in the Style list of the Neko Info Bar only.
+//   Put it in plugins/neko-overlays-plugin/themes/, or in the source's properties use "Style from a file" (Browse to it) or
+//   host it somewhere (a raw GitHub link, your site) and paste its https:// address into "Style from a URL".
+//   To make your own style, rename it: sunset_infobar.scss gives the id "sunset" ("_infobar" or ".infobar" at the end of the
+//   name only says which source it is for).
+//   Use the same id for the infobar, chat and alerts files for one matching style.
+// Reload: press OK in the source's properties (or toggle the source). Reopen the properties to see a new name in the list.
+// Errors: a broken .scss is skipped; the reason is in the OBS log (lines starting [neko-overlays-plugin]).
+// $theme is the id from the file name as a string, so renaming the file needs no edits below.
+// The colors/font/size chosen in the source's properties override the variables below when switched on:
+//   --background-color  --accent-color  --text-color  --text-accent-color  --font  --font-size
+// Google fonts named in --font are downloaded once if "Download Google Fonts" is on in the properties.
+
+// NEKO INFO BAR   root: #info-bar   (.main-container on top, .train-bar under it)
+// extra variables: --icon-color --train-color --train-height --spacer-width --spacer-margin --widget-padding --inset
+// parts: .main-container  .component  .stats-container  .latest-container  .train-container
+//        .spacer (divider)  .text  .accent  .fas (icon)  .train-bar  .fade / .fade.hidden (rotation fade)
+// WHAT THIS ONE DOES: slanted HUD shape (clip-path), gradient plate, a light that sweeps across (::after + @keyframes),
+// slanted dividers, gradient "highlight" text, generated "x" before the train count, a striped moving train bar.
+#info-bar[data-theme='#{$theme}'] {
+  --background-color: #12121f;
+  --accent-color: #ff9f43;
+  --text-color: #f4f4f8;
+  --text-accent-color: #ffd29b;
+  --icon-color: var(--accent-color);
+  --train-color: var(--accent-color);
+  --train-height: 8px;
+  --spacer-width: 3px;
+  --spacer-margin: 16px;
+  --widget-padding: 10px 40px;
+  --font: 'Barlow Condensed', sans-serif;
+  --font-size: 22px;
+  --inset: 6px;
+
+  // Whole bar: a shadow that follows the slanted outline
+  & {
+    /* drop-shadow follows the clipped shape; box-shadow would be cut off by clip-path */
+    filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.5));
+  }
+
+  // The plate: slanted ends and a gradient instead of a flat color
+  .main-container {
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(100deg, var(--background-color) 30%, color-mix(in srgb, var(--background-color) 65%, var(--accent-color)) 130%);
+    clip-path: polygon(22px 0, 100% 0, calc(100% - 22px) 100%, 0 100%);
+  }
+
+  // A thin light line along the top edge
+  .main-container::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--accent-color), transparent);
+  }
+
+  // A soft light that sweeps across every few seconds
+  .main-container::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: -40%;
+    width: 30%;
+    background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.14), transparent);
+    pointer-events: none;
+    animation: custom-bar-shine 7s ease-in-out infinite;
+  }
+
+  // Dividers lean like the plate
+  .spacer {
+    transform: skewX(-20deg);
+    opacity: 0.85;
+  }
+
+  // Typography
+  .text {
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    text-shadow: 0 1px 0 rgba(0, 0, 0, 0.6);
+  }
+
+  // Names and numbers: gradient text
+  .accent {
+    font-weight: 800;
+    background: linear-gradient(180deg, #ffffff, var(--text-accent-color));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  // Icons: bigger, with a glow
+  .fas {
+    width: 1.1em;
+    height: 1.1em;
+    margin-left: 0.15em;
+    filter: drop-shadow(0 0 6px var(--icon-color));
+  }
+
+  // Generated content: an "x" in front of the train count
+  .text.train::before {
+    content: '\00d7';
+    margin-right: 0.12em;
+    opacity: 0.7;
+  }
+
+  // Train bar: moving stripes and a glow (JS still sets its width)
+  .train-bar {
+    margin-top: 3px;
+    border-radius: 0 4px 4px 0;
+    background: repeating-linear-gradient(135deg, var(--train-color) 0 10px, color-mix(in srgb, var(--train-color) 55%, #000) 10px 20px);
+    background-size: 28px 28px;
+    box-shadow: 0 0 12px var(--train-color);
+    animation: custom-bar-stripes 1s linear infinite;
+  }
+}
+
+@keyframes custom-bar-shine {
+  0%,
+  55% {
+    left: -40%;
+  }
+
+  100% {
+    left: 130%;
+  }
+}
+
+@keyframes custom-bar-stripes {
+  to {
+    background-position: 28px 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #info-bar[data-theme='#{$theme}'] .main-container::after,
+  #info-bar[data-theme='#{$theme}'] .train-bar {
+    animation: none;
+  }
+}
+
+// MORE THINGS TO TRY
+//   - Hide a part:            .train-container { display: none; }   (also .stats-container, .latest-container)
+//   - Reorder the parts:      .train-container { order: -1; }       (they are flex items of .main-container)
+//   - Round "pill" bar:       .main-container { border-radius: 999px; clip-path: none; }
+//   - Vertical bar:           .main-container { flex-direction: column; }  (and make the source taller in OBS)
+//   - Frosted glass:          .main-container { backdrop-filter: blur(12px); background: rgba(10, 10, 20, 0.5); }
+//   - Different rotation fade: .fade { transition: opacity 0.4s, transform 0.4s; }  .fade.hidden { transform: translateY(8px); }
+//   - Pixel/retro look:       font-family via --font, and image-rendering / text-shadow stacks
